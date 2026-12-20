@@ -1,0 +1,7 @@
+[
+  {"id":"commander","name":"커맨더호","ai":"Claude","role":"기획 · 계획수립 · 진행총괄","shape":"commander","color":"#f97316","online":true},
+  {"id":"atelier","name":"아틀리에호","ai":"Gemini","role":"디자인 · 행성 이미지 생성","shape":"saucer","color":"#60a5fa","online":true},
+  {"id":"scout","name":"스카우트호","ai":"Gemini·검색","role":"자료수집 · 레퍼런스 조사","shape":"scout","color":"#34d399","online":true},
+  {"id":"scribe","name":"스크라이브호","ai":"ChatGPT","role":"문서 · 카피라이팅 · 자료 정리","shape":"capsule","color":"#10b981","online":false},
+  {"id":"cargo","name":"카고호","ai":"Claude","role":"산출물 운반 · 통합(빌드)","shape":"cargo","color":"#eab308","online":true}
+]

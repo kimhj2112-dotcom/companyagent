@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Agent Universe — 프로젝트 우주</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./js/vendor/three.module.js",
+        "three/addons/controls/OrbitControls.js": "./js/vendor/OrbitControls.js"
+    } }
+  </script>
+</head>
+<body>
+  <div id="space"></div>
+  <div id="labels"></div>
+  <div id="warp"></div>
+
+  <header class="hud top">
+    <div class="brand">
+      <span class="logo">✦</span>
+      <div>
+        <h1>COMPANY AGENT UNIVERSE</h1>
+        <p>행성 = 프로젝트 · 우주선 = AI 에이전트</p>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <aside class="hud panel fleet">
+    <h2>🛰️ 함대 현황</h2>
+    <ul id="fleet"></ul>
+  </aside>
+
+  <aside class="hud panel detail hidden" id="detail">
+    <button class="close" id="detailClose" aria-label="닫기">✕</button>
+    <div id="detailBody"></div>
+  </aside>
+
+  <div class="hud nav" id="nav">
+    <button id="homeBtn" class="hidden">🏠 본부로 귀환 <kbd>ESC</kbd></button>
+    <div class="legend">🪐 <b>클수록 · 본부에 가까울수록</b> 달성률이 높은 프로젝트 &nbsp;|&nbsp; 클릭: 여행 · 드래그: 회전 · 휠: 확대</div>
+  </div>
+
+  <section class="hud panel log">
+    <h2>📡 미션 로그 <small>진행사항</small></h2>
+    <ol id="log"></ol>
+  </section>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/ships.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
