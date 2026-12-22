@@ -25,8 +25,7 @@ LOG = ROOT / "data" / "mission_log.json"
 
 MODELS = [m for m in [os.environ.get("GEMINI_IMAGE_MODEL"),
                       "gemini-3.1-flash-image",
-                      "gemini-3-pro-image",
-                      "gemini-2.5-flash-image"] if m]
+                      "gemini-2.5-flash-image"] if m and "pro" not in m]  # Pro 이미지 모델은 유료라 쓰지 않는다
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 
 
