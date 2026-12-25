@@ -19,7 +19,7 @@ RESEARCH = ROOT / "research" / "planet_research.md"
 PROMPTS = ROOT / "data" / "planet_prompts.json"
 LOG = ROOT / "data" / "mission_log.json"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-MODELS = [m for m in [os.environ.get("GEMINI_TEXT_MODEL"),
+MODELS = [m for m in [os.environ.get("GEMINI_TEXT_MODEL") if "pro" not in os.environ.get("GEMINI_TEXT_MODEL", "") else None,
                       "gemini-3.8-flash", "gemini-3-flash-preview", "gemini-flash-latest"] if m]
 
 
@@ -31,7 +31,11 @@ def log(agent, text):
 
 
 def call(prompt, *, search=False, json_out=False):
-    key = os.environ.get("GEMINI_API_KEY") or sys.exit("GEMINI_API_KEY 필요")
+    import gemini_gate as gate
+    try:  # 글 작업은 무료 키로만 (무료 키를 아직 안 넣었으면 대시보드 승인)
+        key = gate.text_key("companyagent", "행성 조사 · 프롬프트 쓰기")
+    except (gate.NeedApproval, gate.NoKey) as e:
+        sys.exit(f"{e}")
     body = {"contents": [{"parts": [{"text": prompt}]}]}
     if search:
         body["tools"] = [{"google_search": {}}]

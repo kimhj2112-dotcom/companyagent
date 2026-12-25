@@ -65,14 +65,20 @@ def generate(prompt, key):
 
 
 def main():
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
-        sys.exit("GEMINI_API_KEY 환경변수가 필요합니다.")
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     force = "--force" in sys.argv
     cfg = json.loads(PROMPTS.read_text(encoding="utf-8"))
     style = cfg.get("style", "")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    todo = [p["id"] for p in cfg["planets"] if (not args or p["id"] in args) and (force or not (OUT_DIR / f"{p['id']}.png").exists())]
+    if not todo:
+        return print("새로 만들 행성 이미지가 없어요.")
+    import gemini_gate as gate
+    try:  # 이미지 생성은 유료(장당 약 0.04달러) → 대시보드 「제미나이 결제 승인」을 받은 뒤에만
+        key = gate.paid_key("companyagent", f"행성 이미지 {len(todo)}장", f"약 {0.04 * len(todo):.2f}달러", detail=",".join(todo))
+    except (gate.NeedApproval, gate.NoKey) as e:
+        print(e)
+        sys.exit(3)
 
     for p in cfg["planets"]:
         pid = p["id"]
