@@ -16,6 +16,9 @@
   → 승인이 없으면 gate.NeedApproval 을 던진다 (메시지에 무엇 · 얼마 · 승인하는 곳이 들어 있다).
     같은 작업을 승인 뒤 다시 부르면 그때 키를 돌려준다.
 
+노래(Lyria · make_song.py)는 사용자가 정해서 승인 없이 바로 진행한다 (is_song · 요금 기록은 spent.jsonl 에 남는다).
+이미지 · 영상 · 그 밖의 유료 호출은 그대로 승인을 받는다.
+
 승인하는 곳: 대시보드(PC http://127.0.0.1:8766/gemini.html · 폰은 대시보드 주소 뒤에 /gemini.html).
 Claude(에이전트)는 승인을 스스로 하지 않는다 — 사용자에게 무엇 · 얼마인지 말하고 기다린다.
 
@@ -86,9 +89,21 @@ def text_key(project, what):
     return key
 
 
+SONG_WORDS = ("노래", "lyria", "song", "music", "음악")
+
+
+def is_song(what):
+    """노래 만들기 · 편집 호출인가 — 사용자가 노래는 승인 없이 진행하기로 정했다."""
+    w = (what or "").lower()
+    return any(k in w for k in SONG_WORDS)
+
+
 def paid_key(project, what, cost, detail=""):
-    """돈이 드는 호출(이미지 · 노래 · 영상 · 유료 모델)용 키. 승인이 있을 때만 돌려준다."""
-    _approve(project, what, cost, detail=detail)
+    """돈이 드는 호출(이미지 · 노래 · 영상 · 유료 모델)용 키. 승인이 있을 때만 돌려준다 (노래는 승인 없이)."""
+    if is_song(what):
+        _log_spent(project, what, cost, detail, auto=True)
+    else:
+        _approve(project, what, cost, detail=detail)
     key = _env("GEMINI_PAID_KEY") or _env("GEMINI_MUSIC_KEY") or ("" if free_key_set() else _env("GEMINI_API_KEY"))
     if not key:
         raise NoKey("결제 키(GEMINI_PAID_KEY)가 없어요. 승인은 됐지만 돈이 드는 호출을 할 키가 없습니다.")
@@ -120,6 +135,16 @@ def _write(path, data):
     os.replace(tmp, path)
 
 
+def _log_spent(project, what, cost, detail, auto=False):
+    DIR.mkdir(parents=True, exist_ok=True)
+    rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "project": project, "what": what,
+           "cost": cost, "detail": str(detail)[:80]}
+    if auto:
+        rec["auto"] = "노래 — 승인 없이"
+    with SPENT.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+
 def _approve(project, what, cost, note="", detail=""):
     rid = _id(project, what, detail)
     now = time.time()
@@ -133,10 +158,7 @@ def _approve(project, what, cost, note="", detail=""):
             pending = _read(PENDING, {})
             if pending.pop(rid, None) is not None:
                 _write(PENDING, pending)
-            DIR.mkdir(parents=True, exist_ok=True)
-            with SPENT.open("a", encoding="utf-8") as f:
-                f.write(json.dumps({"t": time.strftime("%Y-%m-%d %H:%M:%S"), "project": project, "what": what,
-                                    "cost": cost, "detail": str(detail)[:80]}, ensure_ascii=False) + "\n")
+            _log_spent(project, what, cost, detail)
             return
     _write(APPROVALS, approvals)
     pending = _read(PENDING, {})
@@ -203,7 +225,7 @@ def revoke(rid):
 
 COPIES = [  # (저장소, 그 안의 자리)
     ("makemusic", "studio"), ("makelong", "tools"), ("allaboutdeploy", "."), ("writebase", "collectors"),
-    ("projectmerge", "tools"), ("companyagent", "tools"), ("higsmake", "tools"), ("writebetter", "tools"),
+    ("projectmerge", "tools"), ("companyagent", "tools"), ("higsmake", "tools"), ("writebetter", "tools"), ("stylemake", "."),
 ]
 
 if __name__ == "__main__" and "--copy" in sys.argv:
